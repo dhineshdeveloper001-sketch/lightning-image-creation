@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Anti-Gravity Challenge | Upload</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 bg-cover bg-center" style="background-image: radial-gradient(circle at top right, rgba(124, 58, 237, 0.1), transparent), radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.1), transparent);">
+    <div class="max-w-xl w-full bg-slate-800/80 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-slate-700">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold mb-2 bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent transform transition-all hover:scale-105 inline-block">Anti-Gravity Challenge</h1>
+            <p class="text-slate-400">Recreate the impossible. Upload exactly 2 images.</p>
+        </div>
+        
+        <div class="bg-slate-900/60 rounded-xl p-5 mb-8 border border-slate-700/50 text-sm font-mono text-slate-300 shadow-inner">
+            <p class="font-bold text-slate-100 mb-3 text-xs tracking-wider uppercase">⚠️ Strict Naming Convention</p>
+            <p class="text-green-400 mb-1 flex items-center"><span class="w-4 h-4 mr-2 bg-green-500 rounded-full inline-block"></span>antigravity_name_college_photo1.jpg</p>
+            <p class="text-green-400 flex items-center"><span class="w-4 h-4 mr-2 bg-green-500 rounded-full inline-block"></span>antigravity_name_college_photo2.jpg</p>
+            <p class="text-slate-500 mt-3 text-xs border-t border-slate-800 pt-3">Example: antigravity_dhinesh_gces_photo1.jpg</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-xl shadow-lg border {% if category == 'error' %}bg-rose-900/30 text-rose-200 border-rose-800/50{% else %}bg-emerald-900/30 text-emerald-200 border-emerald-800/50{% endif %} flex items-center animate-bounce-short">
+                        {% if category == 'error' %}
+                            <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                        {% endif %}
+                        <span class="font-medium">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="/upload" method="post" enctype="multipart/form-data" class="space-y-6">
+            <div class="group">
+                <label class="block text-sm font-semibold text-slate-300 mb-2 group-hover:text-blue-400 transition-colors">Upload Photo 1</label>
+                <div class="relative">
+                    <input type="file" name="photo1" accept=".jpg,.jpeg,.png,.webp" required
+                        class="block w-full text-sm text-slate-400
+                        file:mr-4 file:py-3 file:px-6
+                        file:rounded-full file:border-0
+                        file:text-sm file:font-bold
+                        file:bg-blue-600/20 file:text-blue-400
+                        hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer
+                        border border-slate-700 rounded-full focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-slate-900/30">
+                </div>
+            </div>
+            
+            <div class="group">
+                <label class="block text-sm font-semibold text-slate-300 mb-2 group-hover:text-purple-400 transition-colors">Upload Photo 2</label>
+                <div class="relative">
+                    <input type="file" name="photo2" accept=".jpg,.jpeg,.png,.webp" required
+                        class="block w-full text-sm text-slate-400
+                        file:mr-4 file:py-3 file:px-6
+                        file:rounded-full file:border-0
+                        file:text-sm file:font-bold
+                        file:bg-purple-600/20 file:text-purple-400
+                        hover:file:bg-purple-600 hover:file:text-white transition-all cursor-pointer
+                        border border-slate-700 rounded-full focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 bg-slate-900/30">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full mt-6 py-4 px-6 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(99,102,241,0.4)] transform transition-all hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] active:scale-95 text-lg">
+                Submit & Process AI LPIPS
+            </button>
+        </form>
+        
+        <div class="mt-8 pt-6 border-t border-slate-700 text-center">
+            <a href="/leaderboard" class="inline-flex items-center text-slate-400 hover:text-white font-medium transition-colors group">
+                <svg class="w-5 h-5 mr-2 group-hover:animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                View Live Leaderboard
+            </a>
+        </div>
+    </div>
+
+    <style>
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5%); }
+        }
+        .animate-bounce-short {
+            animation: bounce-short 0.5s ease-in-out 1;
+        }
+    </style>
+</body>
+</html>

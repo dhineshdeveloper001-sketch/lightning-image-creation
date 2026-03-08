@@ -1,0 +1,57 @@
+[
+    {
+        "rank": 1,
+        "filename": "images (2).jpg",
+        "score": 3.55
+    },
+    {
+        "rank": 2,
+        "filename": "download.jpg",
+        "score": 0.58
+    },
+    {
+        "rank": 3,
+        "filename": "images (1).jpg",
+        "score": 0.54
+    },
+    {
+        "rank": 4,
+        "filename": "download (1).jpg",
+        "score": 0.36
+    },
+    {
+        "rank": 5,
+        "filename": "images (4).jpg",
+        "score": 0.23
+    },
+    {
+        "rank": 6,
+        "filename": "images (3).jpg",
+        "score": 0.2
+    },
+    {
+        "rank": 7,
+        "filename": "download (3).jpg",
+        "score": 0.06
+    },
+    {
+        "rank": 8,
+        "filename": "download (2).jpg",
+        "score": 0.05
+    },
+    {
+        "rank": 9,
+        "filename": "apj.jpg",
+        "score": 0.01
+    },
+    {
+        "rank": 10,
+        "filename": "rahul.jpg",
+        "score": 0.0
+    },
+    {
+        "rank": 11,
+        "filename": "tri.png",
+        "score": 0.0
+    }
+]

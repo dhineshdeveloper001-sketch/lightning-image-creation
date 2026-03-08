@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Anti-Gravity Challenge | Leaderboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-8 bg-cover bg-fixed"
+    style="background-image: radial-gradient(circle at 100% 0%, rgba(124, 58, 237, 0.15), transparent 50%), radial-gradient(circle at 0% 100%, rgba(59, 130, 246, 0.15), transparent 50%);">
+    <div class="max-w-5xl mx-auto">
+
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-10 pb-6 border-b border-slate-700">
+            <div>
+                <h1
+                    class="text-4xl font-extrabold bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent transform transition-all hover:scale-105 inline-block">
+                    Anti-Gravity Leaderboard</h1>
+                <p class="text-slate-400 mt-2 font-medium">Ranked by Highest Final Average Score</p>
+            </div>
+            <a href="/"
+                class="mt-4 sm:mt-0 inline-flex items-center px-6 py-3 bg-slate-800/80 backdrop-blur-sm hover:bg-slate-700 border border-slate-600 rounded-xl font-bold transition-all shadow-lg hover:shadow-indigo-500/20 group">
+                <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Upload New
+            </a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-8 space-y-2">
+            {% for category, message in messages %}
+            <div
+                class="p-5 rounded-xl bg-emerald-900/40 text-emerald-200 border border-emerald-800/50 text-center text-lg shadow-[0_0_15px_rgba(16,185,129,0.2)] font-medium flex items-center justify-center animate-fade-in-down">
+                <svg class="w-6 h-6 mr-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div
+            class="bg-slate-800/80 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden border border-slate-700 animate-fade-in">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead>
+                        <tr class="bg-slate-900/80 border-b border-slate-700">
+                            <th class="p-5 font-bold text-slate-300 uppercase tracking-wider text-xs">Rank</th>
+                            <th class="p-5 font-bold text-slate-300 uppercase tracking-wider text-xs">Participant</th>
+                            <th class="p-5 font-bold text-slate-300 uppercase tracking-wider text-xs">College</th>
+                            <th class="p-5 font-bold text-slate-300 uppercase tracking-wider text-xs text-center">Photo
+                                1 Score</th>
+                            <th class="p-5 font-bold text-slate-300 uppercase tracking-wider text-xs text-center">Photo
+                                2 Score</th>
+                            <th
+                                class="p-5 font-extrabold text-blue-400 uppercase tracking-wider text-sm text-right bg-blue-900/10">
+                                Final Score</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50">
+                        {% for row in leaderboard %}
+                        <tr class="hover:bg-slate-700/40 transition-colors group">
+                            <td class="p-5">
+                                {% if row.rank == 1 %}
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-yellow-300 to-yellow-600 shadow-[0_0_15px_rgba(234,179,8,0.5)]">
+                                    <span class="text-white font-extrabold text-lg">1</span>
+                                </div>
+                                {% elif row.rank == 2 %}
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 shadow-[0_0_10px_rgba(148,163,184,0.4)]">
+                                    <span class="text-white font-extrabold text-lg">2</span>
+                                </div>
+                                {% elif row.rank == 3 %}
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-amber-600 to-amber-800 shadow-[0_0_10px_rgba(217,119,6,0.4)]">
+                                    <span class="text-white font-extrabold text-lg">3</span>
+                                </div>
+                                {% else %}
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-800 border-2 border-slate-600">
+                                    <span class="text-slate-400 font-bold">{{ row.rank }}</span>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="p-5 font-bold text-white text-lg group-hover:text-blue-200 transition-colors">{{
+                                row.participant | title }}</td>
+                            <td class="p-5 text-slate-400 font-medium">{{ row.college | upper }}</td>
+                            <td class="p-5 text-slate-300 text-center font-mono bg-slate-900/20">{{ row.image1_score }}%
+                            </td>
+                            <td class="p-5 text-slate-300 text-center font-mono bg-slate-900/20">{{ row.image2_score }}%
+                            </td>
+                            <td
+                                class="p-5 font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 text-xl text-right bg-blue-900/10">
+                                {{ row.final_score }}%
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="p-16 text-center">
+                                <div class="inline-flex flex-col items-center justify-center">
+                                    <svg class="w-16 h-16 text-slate-600 mb-4" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                                        </path>
+                                    </svg>
+                                    <p class="text-slate-400 text-lg font-medium">No submissions yet.</p>
+                                    <p class="text-slate-500 mt-1">Check back later or upload the first images!</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes fade-in {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fade-in-down {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fade-in 0.6s ease-out forwards;
+        }
+
+        .animate-fade-in-down {
+            animation: fade-in-down 0.4s ease-out forwards;
+        }
+    </style>
+</body>
+
+</html>

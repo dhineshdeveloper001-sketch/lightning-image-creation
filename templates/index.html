@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symposium Image Scoring</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- LEFT SIDEBAR: Manual Upload -->
+        <aside class="glass-panel">
+            <h2 class="panel-title">✍️ Manual Submission</h2>
+
+            <form id="manual-form">
+                <div class="form-group">
+                    <label>Participant Name</label>
+                    <input type="text" id="m-participant" placeholder="e.g. Dhinesh" required>
+                </div>
+                <div class="form-group">
+                    <label>College Name</label>
+                    <input type="text" id="m-college" placeholder="e.g. GCES" required>
+                </div>
+
+                <div class="form-group" style="margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border)">
+                    <label>Upload Photo 1</label>
+                    <input type="file" id="m-photo1" accept="image/*" required style="padding: 0.5rem 0;">
+                    <label style="margin-top:0.5rem;">Target for Photo 1</label>
+                    <input type="text" id="m-target1" placeholder="e.g. river" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Photo 2 (Optional)</label>
+                    <input type="file" id="m-photo2" accept="image/*" style="padding: 0.5rem 0;">
+                    <label style="margin-top:0.5rem;">Target for Photo 2</label>
+                    <input type="text" id="m-target2" placeholder="e.g. ai">
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="m-submit-btn">
+                    🔍 Score Image(s)
+                </button>
+                <div id="m-status"
+                    style="margin-top:1rem; text-align:center; font-size:0.875rem; color:var(--text-muted)"></div>
+            </form>
+        </aside>
+
+        <!-- RIGHT MAIN CONTENT: Bulk & Leaderboard -->
+        <main class="main-content">
+
+            <!-- BULK UPLOAD PANEL -->
+            <section class="glass-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 class="panel-title" style="margin:0;">📤 Bulk Upload</h2>
+                </div>
+
+                <div class="dropzone" id="dropzone">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+                    <h3 style="font-size: 1.25rem; color: white;">Drag & Drop Images Here</h3>
+                    <p>Or click to browse • Supports 100+ images at once</p>
+                    <input type="file" id="bulk-file-input" multiple accept="image/*">
+                </div>
+
+                <!-- Global Fill Helper -->
+                <div id="global-fill-container"
+                    style="display: none; margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 1rem; border: 1px solid var(--border);">
+                    <div
+                        style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">📋 Image Metadata
+                            — Fill in Participant Details</span>
+                        <button class="btn btn-secondary"
+                            style="width: auto; padding: 0.25rem 0.75rem; font-size: 0.75rem;"
+                            onclick="applyGlobalFill()">⚡ Apply to All Rows</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                        <input type="text" id="g-participant" placeholder="Global Participant Name"
+                            class="td-input bg-dark">
+                        <input type="text" id="g-college" placeholder="Global College" class="td-input bg-dark">
+                        <input type="text" id="g-target" placeholder="Global Target" class="td-input bg-dark">
+                    </div>
+                </div>
+
+                <div class="meta-table-container" id="meta-table-wrapper"
+                    style="display: none; max-height: 400px; overflow-y: auto;">
+                    <table id="meta-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th style="width: 25%;">Filename</th>
+                                <th>Participant Name *</th>
+                                <th>College *</th>
+                                <th>Target *</th>
+                                <th style="width: 120px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="meta-tbody">
+                            <!-- JS populated -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="progress-bar-container" style="display: none;" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div id="progress-text"
+                    style="text-align: right; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; display: none;">
+                    0 / 0 images</div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-primary" id="start-bulk-btn" disabled>▶ Start Processing</button>
+                    <button class="btn btn-secondary" id="clear-data-btn" style="flex: 0.3;">🗑 Clear Data</button>
+                    <a href="/download_csv" class="btn btn-secondary" style="flex: 0.3; text-decoration: none;">⬇
+                        Download CSV</a>
+                </div>
+            </section>
+
+            <!-- DASHBOARD STATS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-progress">0%</div>
+                    <div class="stat-label">Upload Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-images">0</div>
+                    <div class="stat-label">Total Images</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-participants">0</div>
+                    <div class="stat-label">Participants Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-status"
+                        style="font-size: 1.25rem; display: flex; align-items: center; justify-content: center; height: 38px; color: #10b981;">
+                        Ready</div>
+                    <div class="stat-label">Processing Status</div>
+                </div>
+            </div>
+
+            <!-- LEADERBOARD -->
+            <section class="glass-panel">
+                <h2 class="panel-title">🏆 Live Leaderboard</h2>
+                <div class="meta-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Participant</th>
+                                <th>College</th>
+                                <th style="text-align:center;">Photo 1</th>
+                                <th style="text-align:center;">Target 1</th>
+                                <th style="text-align:center;">Photo 2</th>
+                                <th style="text-align:center;">Target 2</th>
+                                <th style="text-align:right;">Final Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                                    No submissions yet. Drop images above to start!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('bulk-file-input');
+        const metaTableWrapper = document.getElementById('meta-table-wrapper');
+        const metaTbody = document.getElementById('meta-tbody');
+        const globalFillContainer = document.getElementById('global-fill-container');
+        const startBulkBtn = document.getElementById('start-bulk-btn');
+
+        const totalImagesEl = document.getElementById('stat-images');
+        const participantsCountEl = document.getElementById('stat-participants');
+        const statProgress = document.getElementById('stat-progress');
+        const statStatus = document.getElementById('stat-status');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const progressText = document.getElementById('progress-text');
+        const leaderboardBody = document.getElementById('leaderboard-body');
+
+        let queuedFiles = [];
+        let isProcessing = false;
+        let totalImagesCount = 0;
+        let participantsCount = 0;
+        let participantKeys = new Set();
+        let emptyStateVisible = true;
+
+        fetch('/stats').then(r => r.json()).then(d => {
+            if (d.success) {
+                totalImagesCount = d.totalImages;
+                participantsCount = d.participantsCount;
+                totalImagesEl.textContent = totalImagesCount;
+                participantsCountEl.textContent = participantsCount;
+            }
+        });
+
+        async function refreshLeaderboard() {
+            try {
+                const res = await fetch('/leaderboard');
+                const data = await res.json();
+                if (data.success && data.leaderboard.length > 0) {
+                    if (emptyStateVisible) {
+                        leaderboardBody.innerHTML = '';
+                        emptyStateVisible = false;
+                    }
+                    leaderboardBody.innerHTML = '';
+                    data.leaderboard.forEach(entry => renderLeaderboardRow(entry));
+                }
+            } catch (e) { console.error(e); }
+        }
+        refreshLeaderboard();
+        setInterval(refreshLeaderboard, 5000);
+
+        function renderLeaderboardRow(entry) {
+            const tr = document.createElement('tr');
+            tr.className = 'leaderboard-row';
+            tr.innerHTML = `
+            <td><div class="rank-badge rank-${entry.rank}">${entry.rank}</div></td>
+            <td style="font-weight:600; color:white;">${entry.participant}</td>
+            <td style="color:var(--text-muted)">${entry.college}</td>
+            <td style="text-align:center; font-family:monospace;">${entry.photo1Score}%</td>
+            <td style="text-align:center; color:var(--text-muted)">${entry.target1}</td>
+            <td style="text-align:center; font-family:monospace;">${entry.photo2Score}%</td>
+            <td style="text-align:center; color:var(--text-muted)">${entry.target2}</td>
+            <td style="text-align:right; font-weight:800; font-size:1.1rem; color:var(--success)">${entry.finalScore}%</td>
+        `;
+            leaderboardBody.appendChild(tr);
+        }
+
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', () => {
+            handleFiles(fileInput.files);
+            fileInput.value = '';
+        });
+
+        function handleFiles(files) {
+            for (let i = 0; i < files.length; i++) {
+                queuedFiles.push(files[i]);
+                appendMetaRow(files[i], queuedFiles.length - 1);
+            }
+            if (queuedFiles.length > 0) {
+                metaTableWrapper.style.display = 'block';
+                globalFillContainer.style.display = 'block';
+                startBulkBtn.disabled = false;
+            }
+        }
+
+        // Auto-parse hint for standard format: target_participant_college_photo1.jpg
+        function parseFilenameHint(filename) {
+            let hint = { t: '', p: '', c: '' };
+            const nameWithoutExt = filename.replace(/\.[^/.]+$/, "");
+            const parts = nameWithoutExt.split('_');
+            if (parts.length >= 3) {
+                hint.t = parts[0];
+                hint.p = parts[1];
+                hint.c = parts[2];
+            }
+            return hint;
+        }
+
+        function appendMetaRow(file, index) {
+            const tr = document.createElement('tr');
+            tr.id = `row-${index}`;
+
+            const hint = parseFilenameHint(file.name);
+            // Smart skip badge if it auto-filled the fields
+            const autoBadge = (hint.p && hint.c && hint.t) ? `<span class="badge-autofill">✨ Auto-filled</span>` : '';
+
+            tr.innerHTML = `
+            <td style="color:var(--text-muted)">${index + 1}</td>
+            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis;" title="${file.name}">${file.name}</td>
+            <td><input type="text" id="pname-${index}" class="td-input" placeholder="Participant Name" value="${hint.p}"> ${autoBadge}</td>
+            <td><input type="text" id="cname-${index}" class="td-input" placeholder="College" value="${hint.c}"></td>
+            <td><input type="text" id="target-${index}" class="td-input" placeholder="Target" value="${hint.t}"></td>
+            <td><span id="status-${index}" class="status-badge status-pending">Pending</span></td>
+        `;
+            metaTbody.appendChild(tr);
+        }
+
+        window.applyGlobalFill = function () {
+            const p = document.getElementById('g-participant').value.trim();
+            const c = document.getElementById('g-college').value.trim();
+            const t = document.getElementById('g-target').value.trim();
+            for (let i = 0; i < queuedFiles.length; i++) {
+                if (p) document.getElementById(`pname-${i}`).value = p;
+                if (c) document.getElementById(`cname-${i}`).value = c;
+                if (t) document.getElementById(`target-${i}`).value = t;
+            }
+        }
+
+        function setRowStatus(index, type, text) {
+            const s = document.getElementById(`status-${index}`);
+            if (s) {
+                s.className = `status-badge status-${type}`;
+                s.textContent = text;
+            }
+        }
+
+        function setOverviewStatus(statusType, text) {
+            statStatus.textContent = text;
+            if (statusType === 'processing') statStatus.style.color = '#3b82f6';
+            if (statusType === 'completed') statStatus.style.color = '#10b981';
+            if (statusType === 'error') statStatus.style.color = '#ef4444';
+        }
+
+        startBulkBtn.addEventListener('click', async () => {
+            if (queuedFiles.length === 0 || isProcessing) return;
+            isProcessing = true;
+            startBulkBtn.disabled = true;
+            setOverviewStatus('processing', '⏳ Processing...');
+
+            progressContainer.style.display = 'block';
+            progressText.style.display = 'block';
+
+            const total = queuedFiles.length;
+            let processed = 0;
+
+            for (let i = 0; i < total; i++) {
+                const file = queuedFiles[i];
+                const pName = document.getElementById(`pname-${i}`).value.trim();
+                const cName = document.getElementById(`cname-${i}`).value.trim();
+                const tName = document.getElementById(`target-${i}`).value.trim();
+
+                // Allow empty rows to be safely skipped!
+                if (!pName || !cName || !tName) {
+                    setRowStatus(i, 'error', '⏭ Skipped - Missing Fields');
+                } else {
+                    setRowStatus(i, 'scoring', '⏳ Scoring...');
+
+                    const fd = new FormData();
+                    fd.append('participantName', pName);
+                    fd.append('collegeName', cName);
+                    fd.append('target', tName);
+                    fd.append('image', file);
+
+                    try {
+                        const res = await fetch('/bulk_process', { method: 'POST', body: fd });
+                        const data = await res.json();
+
+                        if (data.success) {
+                            setRowStatus(i, 'done', `✅ ${data.score}%`);
+                            totalImagesCount++;
+                            totalImagesEl.textContent = totalImagesCount;
+
+                            const pKey = pName.toLowerCase() + '_' + cName.toLowerCase();
+                            if (!participantKeys.has(pKey)) {
+                                participantKeys.add(pKey);
+                                participantsCount++;
+                                participantsCountEl.textContent = participantsCount;
+                            }
+                        } else {
+                            setRowStatus(i, 'error', `❌ ${data.error}`);
+                        }
+                    } catch (e) {
+                        setRowStatus(i, 'error', `❌ Network`);
+                    }
+                }
+                processed++;
+                const pct = Math.round((processed / total) * 100);
+                progressBar.style.width = pct + '%';
+                statProgress.textContent = pct + '%';
+                progressText.textContent = `${processed} / ${total} images`;
+            }
+
+            setOverviewStatus('completed', 'Completed ✓');
+            await refreshLeaderboard();
+
+            isProcessing = false;
+            startBulkBtn.disabled = false;
+        });
+
+        document.getElementById('manual-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const p = document.getElementById('m-participant').value.trim();
+            const c = document.getElementById('m-college').value.trim();
+            const f1 = document.getElementById('m-photo1').files[0];
+            const t1 = document.getElementById('m-target1').value.trim();
+            const f2 = document.getElementById('m-photo2').files[0];
+            const t2 = document.getElementById('m-target2').value.trim();
+
+            const status = document.getElementById('m-status');
+            if (!p || !c) return;
+
+            status.textContent = "⏳ Processing with LPIPS...";
+            status.style.color = "#93c5fd";
+
+            const fd = new FormData();
+            fd.append('participant', p);
+            fd.append('college', c);
+            if (f1) { fd.append('photo1', f1); fd.append('target1', t1); }
+            if (f2) { fd.append('photo2', f2); fd.append('target2', t2); }
+
+            try {
+                const res = await fetch('/process_manual', { method: 'POST', body: fd });
+                const data = await res.json();
+
+                if (data.success) {
+                    status.textContent = `✅ Success! Final Score: ${data.entry.finalScore}%`;
+                    status.style.color = "#10b981";
+                    await refreshLeaderboard();
+                } else {
+                    status.textContent = "❌ " + data.error;
+                    status.style.color = "#ef4444";
+                }
+            } catch (e) {
+                status.textContent = "❌ Server error";
+                status.style.color = "#ef4444";
+            }
+        });
+
+        document.getElementById('clear-data-btn').addEventListener('click', async () => {
+            if (!confirm("Are you sure you want to completely erase all leaderboard data?")) return;
+            try {
+                await fetch('/clear_results', { method: 'POST' });
+                window.location.reload();
+            } catch (e) { alert("Error clearing data."); }
+        });
+    </script>
+</body>
+
+</html>
